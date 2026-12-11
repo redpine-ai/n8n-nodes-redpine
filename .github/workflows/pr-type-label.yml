@@ -8,16 +8,18 @@
 # not run leaves every PR unmergeable forever.
 name: PR type label
 
-# pull_request_target, not pull_request: GitHub then runs THIS file as it is on the
-# default branch, so a PR cannot edit the check into passing. That is only safe
-# because the job never checks out or runs PR code: it reads the labels from the
-# event payload and nothing else. Keep it that way.
+# pull_request here, not the canonical pull_request_target: in this repo every
+# pull_request_target run of this file ends in startup_failure (8 of 8 since
+# 2026-12-09), so the required check never reports and no PR can merge. The same
+# file starts fine in other repos; the cause is not known yet. Go back to the
+# canonical trigger once it is. The job still reads labels from the event only.
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout, no PR code; labels from the event only
+  pull_request:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled, ready_for_review]
 
-# No token scopes at all: the labels arrive in the event payload.
-permissions: {}
+# Read-only: the labels arrive in the event payload.
+permissions:
+  contents: read
 
 concurrency:
   group: pr-type-label-${{ github.event.pull_request.number }}
